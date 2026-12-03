@@ -18,9 +18,6 @@ function Auto_indent(Data, Mode) {
     "then": true,
     "do": true,
   }
-  const LuauLua_Block_Closers = {
-    "end": true,
-  }
   
   if (Mode === "{}") {
     FlagBlockStyle = 0;
@@ -36,18 +33,40 @@ function Auto_indent(Data, Mode) {
       InStringNumberFlag = 0;
       QuoteStatus = ""
     }
-
+    
     if (char !== " " || pastLeadingSpace) {
       pastLeadingSpace = true;
       Register += char;
     }
-    if (InStringNumberFlag === 0 && char === "}") {
-      currentIndent = currentIndent.slice(0, -2);
-      WordBuffer = "";
-    } else if (InStringNumberFlag === 0 && char === "{") {
-      isNewLine = true;
-      pastLeadingSpace = false;
-    } else if (char === "\n") {
+    
+    if (FlagBlockStyle === 1) {
+      if (InStringNumberFlag === 0 && WordBuffer === "else") {
+        currentIndent = currentIndent.slice(0, -2);
+        WordBuffer = "";
+        isNewLine = true
+      } else if (InStringNumberFlag === 0 && LuauLua_Block_Openers[WordBuffer]) {
+        isNewLine = true
+      } else if (WordBuffer === "else" && char === "\n") {
+        isNewLine = true
+      }
+      if (char !== " ") {
+        WordBuffer += char;
+      } else if (char === " " && WordBuffer !== "else") {
+        WordBuffer = "";
+      }
+      if (InStringNumberFlag === 0 && WordBuffer === "end") {
+        currentIndent = currentIndent.slice(0, -2);
+      }
+    } else if (FlagBlockStyle === 0) {
+      if (InStringNumberFlag === 0 && char === "}") {
+        currentIndent = currentIndent.slice(0, -2);
+        WordBuffer = "";
+      } else if (InStringNumberFlag === 0 && char === "{") {
+        isNewLine = true;
+        pastLeadingSpace = false;
+      }
+    }
+    if (char === "\n") {
       LineCounter++;
       InStringNumberFlag = 0;
       Result += currentIndent;
@@ -61,7 +80,7 @@ function Auto_indent(Data, Mode) {
       QuoteStatus = "";
       pastLeadingSpace = false;
     }
-
+    
     if (InStringNumberFlag < 2 && char === "\\") {
       InStringNumberFlag = 2;
     } else if (InStringNumberFlag === 2) {
@@ -76,4 +95,5 @@ function Auto_indent(Data, Mode) {
   return Result;
 };
 
-console.log(Auto_indent(`\nif (isNotANumber && C !== "\\{'") {\nisNotANumber = false\n} else {\ncon\n}`, "{}"))
+console.log(Auto_indent(`\nif (isNotANumber && C !== "\\{'") {\nisNotANumber = false\n} else if (!isNotANumber) {\ncon\n} else {\nh\n}`, "{}"));
+console.log(Auto_indent(`\nif isNotANumber and C ~= "\\{'" then\nisNotANumber = false\nelseif h then\ncon\nelse\nh\nend`, "then-end"));
