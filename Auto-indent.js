@@ -94,6 +94,3 @@ function Auto_indent(Data, Mode) {
   }
   return Result;
 };
-
-console.log(Auto_indent(`\nif (isNotANumber && C !== "\\{'") {\nisNotANumber = false\n} else if (!isNotANumber) {\ncon\n} else {\nh\n}`, "{}"));
-console.log(Auto_indent(`\nif isNotANumber and C ~= "\\{'" then\nisNotANumber = false\nelseif h then\ncon\nelse\nh\nend`, "then-end"));
